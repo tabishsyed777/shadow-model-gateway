@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shadow Model Gateway</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark">◈</span>
+      <div>
+        <h1>Shadow Model Gateway</h1>
+        <p class="sub">Production stays primary. The candidate only shadows.</p>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-tab="review" class="active">Blind review</button>
+      <button data-tab="dashboard">Dashboard</button>
+      <button data-tab="decision">Decision</button>
+      <button data-tab="ops">Ops</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="tab-review" class="tab-panel active">
+      <div class="panel-head">
+        <div>
+          <h2>Blind review</h2>
+          <p class="muted">Responses are shown as A and B in random order. Model names, cost and latency are withheld by the server. Mark each response acceptable or not, say whether they are the same or materially different, and give a reason.</p>
+        </div>
+        <button id="refresh-pair" class="ghost">Next pair</button>
+      </div>
+      <div id="review-empty" class="empty hidden">No pairs waiting for review.</div>
+      <div id="review-card" class="hidden">
+        <div class="pair-meta">
+          <span class="chip" id="pair-task"></span>
+          <span class="chip subtle" id="pair-id"></span>
+        </div>
+        <pre id="pair-prompt" class="prompt"></pre>
+        <div class="response-grid">
+          <article class="response">
+            <header><h3>A</h3>
+              <div class="segmented" data-side="a">
+                <label><input type="radio" name="a_ok" value="yes" checked /> acceptable</label>
+                <label><input type="radio" name="a_ok" value="no" /> not acceptable</label>
+              </div>
+            </header>
+            <pre class="answer" id="answer-a"></pre>
+            <details id="tools-a" class="hidden"><summary>Tool calls</summary><pre></pre></details>
+          </article>
+          <article class="response">
+            <header><h3>B</h3>
+              <div class="segmented" data-side="b">
+                <label><input type="radio" name="b_ok" value="yes" checked /> acceptable</label>
+                <label><input type="radio" name="b_ok" value="no" /> not acceptable</label>
+              </div>
+            </header>
+            <pre class="answer" id="answer-b"></pre>
+            <details id="tools-b" class="hidden"><summary>Tool calls</summary><pre></pre></details>
+          </article>
+        </div>
+        <div class="review-form">
+          <label>Relationship
+            <select id="relationship">
+              <option value="same">Same / no material difference</option>
+              <option value="materially_different">Materially different</option>
+            </select>
+          </label>
+          <label class="grow">Reason
+            <textarea id="reason" rows="3" placeholder="What did you notice? Quality, correctness, style, safety..."></textarea>
+          </label>
+          <label>Reviewer
+            <input id="reviewer" value="reviewer" />
+          </label>
+          <button id="submit-review" class="primary">Submit review</button>
+        </div>
+        <p id="review-status" class="muted"></p>
+      </div>
+    </section>
+
+    <section id="tab-dashboard" class="tab-panel">
+      <div class="panel-head">
+        <div>
+          <h2>Dashboard</h2>
+          <p class="muted">Operator view. Model identity, spend and latency are visible here, never in blind review.</p>
+        </div>
+        <div class="controls">
+          <label>Run <input id="dash-run" value="live" /></label>
+          <label>Task type
+            <select id="dash-task">
+              <option value="">All</option>
+              <option>qa</option>
+              <option>summarization</option>
+              <option>extraction</option>
+              <option>tool_use</option>
+              <option>adversarial_pii</option>
+            </select>
+          </label>
+          <button id="refresh-dashboard" class="ghost">Refresh</button>
+        </div>
+      </div>
+      <div id="dash-cards" class="metric-grid"></div>
+      <div class="table-wrap">
+        <table id="dash-table">
+          <thead><tr><th>Metric</th><th>Production</th><th>Candidate</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <h3>Per task type</h3>
+      <div class="table-wrap">
+        <table id="task-table">
+          <thead><tr><th>Task</th><th>Pairs</th><th>Reviewed</th><th>Disagreement</th><th>Mean delta</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-decision" class="tab-panel">
+      <div class="panel-head">
+        <div>
+          <h2>Decision report</h2>
+          <p class="muted">Thresholds are fixed before the run and hashed into the exported report.</p>
+        </div>
+        <div class="controls">
+          <label>Run <input id="decision-run" value="live" /></label>
+          <label>Task type
+            <select id="decision-task">
+              <option value="">All</option>
+              <option>qa</option>
+              <option>summarization</option>
+              <option>extraction</option>
+              <option>tool_use</option>
+              <option>adversarial_pii</option>
+            </select>
+          </label>
+          <a id="export-json" class="button ghost" href="/api/report?format=json&run_id=live" target="_blank" rel="noreferrer">Export JSON</a>
+          <a id="export-md" class="button ghost" href="/api/report?format=md&run_id=live" target="_blank" rel="noreferrer">Export Markdown</a>
+          <button id="refresh-decision" class="ghost">Refresh</button>
+        </div>
+      </div>
+      <div id="decision-banner" class="decision-banner">INSUFFICIENT EVIDENCE</div>
+      <ul id="decision-reasons" class="reasons"></ul>
+      <div class="table-wrap">
+        <table id="check-table">
+          <thead><tr><th>Check</th><th>Value</th><th>Threshold</th><th>Pass</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <pre id="manifest" class="manifest"></pre>
+    </section>
+
+    <section id="tab-ops" class="tab-panel">
+      <div class="panel-head">
+        <div>
+          <h2>Ops</h2>
+          <p class="muted">Kill switch, queue health and audit events.</p>
+        </div>
+        <button id="refresh-ops" class="ghost">Refresh</button>
+      </div>
+      <div class="ops-grid">
+        <div class="card">
+          <h3>Shadow traffic</h3>
+          <p id="kill-state" class="big-state">…</p>
+          <button id="toggle-kill" class="primary">Toggle kill switch</button>
+        </div>
+        <div class="card">
+          <h3>Queue</h3>
+          <p id="queue-dropped" class="big-state">…</p>
+          <p class="muted">Dropped jobs (bounded queue)</p>
+        </div>
+      </div>
+      <h3>Audit</h3>
+      <div class="table-wrap">
+        <table id="audit-table">
+          <thead><tr><th>Time</th><th>Kind</th><th>Detail</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

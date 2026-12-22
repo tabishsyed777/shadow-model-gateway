@@ -1,0 +1,73 @@
+# Shadow Model Gateway configuration.
+# Paths are relative to the project root (the parent of this config/ directory).
+project: shadow-model-gateway
+
+database: data/shadow.db
+
+production_model: prod-large
+candidate_model: cand-small
+
+providers:
+  production:
+    kind: fake
+    behavior:
+      latency_ms: 2
+      quality: 0.80
+  candidate:
+    kind: fake
+    behavior:
+      latency_ms: 4
+      quality: 0.84
+
+pricing:
+  # Versioned price tables live here. The version used for a run is pinned so a
+  # report can be reproduced after prices change.
+  table_dir: config/prices
+  pin_version: "2026-12-01"
+
+shadow:
+  enabled: true
+  timeout_ms: 300
+  queue_size: 1000
+  workers: 2
+  max_retries: 2
+  retry_backoff_ms: 5
+  estimate_output_tokens: 256
+
+sampling:
+  rate: 1.0
+  seed: 7
+  max_per_hour: 5000
+  include_task_types: []
+  exclude_task_types: []
+
+budget:
+  daily_usd: 5.00
+  monthly_usd: 50.00
+
+retention_days: 30
+
+review:
+  reviewer_cost_per_review: 0.75
+  judge_cost_per_answer: 0.002
+
+# Thresholds are fixed before a run. They are hashed into every decision report.
+decision:
+  min_reviewed_pairs: 100
+  min_pairs_per_task_type: 10
+  required_task_types: [qa, summarization, extraction, tool_use, adversarial_pii]
+  noninferiority_margin: 0.05
+  max_disagreement_rate: 0.30
+  max_cost_ratio: 0.60
+  max_p95_latency_ratio: 1.50
+  max_candidate_failure_rate: 0.05
+  bootstrap_samples: 2000
+  ci_level: 0.95
+  seed: 11
+
+redaction:
+  custom_patterns:
+    - name: acme_key
+      pattern: 'ACME-[A-Z0-9]{10}'
+    - name: internal_ticket
+      pattern: 'TICKET-\d{6}'

@@ -1,0 +1,14 @@
+# Versioned price table. Values are USD per 1M tokens.
+version: "2026-12-01"
+effective_date: "2026-12-01"
+currency: USD
+models:
+  prod-large:
+    input_per_1m: 3.00
+    output_per_1m: 15.00
+  cand-small:
+    input_per_1m: 0.30
+    output_per_1m: 1.50
+  cand-tiny:
+    input_per_1m: 0.10
+    output_per_1m: 0.40
