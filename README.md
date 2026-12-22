@@ -1,6 +1,6 @@
 # Shadow Model Gateway
 
-A production-safe HTTP gateway that keeps serving the production model while
+An experimental HTTP gateway that keeps serving the production model while
 asynchronously mirroring a sampled request to a cheaper candidate model. It
 collects tokens, price, latency and retry records, hides model identity during
 blind review, and exports a reproducible REPLACE / DO NOT REPLACE /
