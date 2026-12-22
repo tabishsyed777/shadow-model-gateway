@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shadow-model-gateway"
+version = "0.1.0"
+description = "A shadow gateway for evaluating a cheaper candidate model."
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.104",
+  "uvicorn[standard]>=0.24",
+  "httpx>=0.24",
+  "PyYAML>=6",
+  "pydantic>=2.7",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+shadowgw = "shadowgw.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["shadowgw*"]
+
+[tool.setuptools.package-data]
+shadowgw = ["web/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
