@@ -1,5 +1,11 @@
 # Shadow Model Gateway
 
+[Browse the file guide](FILES.md)
+
+**Try the workflow** — Compare two providers on the same requests while only the primary model answers the caller.
+
+After setup, run `make replay`. Run `make serve` and inspect the dashboard at http://127.0.0.1:8080. The 540 synthetic requests exercise the reporting path. A provider change needs real evaluation data.
+
 An experimental HTTP gateway that keeps serving the production model while
 asynchronously mirroring a sampled request to a cheaper candidate model. It
 collects tokens, price, latency and retry records, hides model identity during
