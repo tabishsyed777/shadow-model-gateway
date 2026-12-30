@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shadow Model Gateway — Evaluate AI Models Safely</title>
+  <meta name="description" content="Test tomorrow's AI against today's workload. Interactive blind-review and model comparison console for Shadow Model Gateway." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080d0f; --surface: #0e161a; --surface-2: #142026;
+      --border: #1e3038; --border-hi: #2d4854;
+      --text: #e6f2f5; --muted: #8aa5b0; --dim: #5c7580;
+      --accent: #2dd4bf; --accent-soft: rgba(45,212,191,.12);
+      --ok: #22c55e; --ok-soft: rgba(34,197,94,.12);
+      --warn: #f59e0b; --warn-soft: rgba(245,158,11,.12);
+      --err: #ef4444; --err-soft: rgba(239,68,68,.12);
+      --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    .suite-bar { border-bottom: 1px solid var(--border); background: #05090a; font-size: 12px; }
+    .suite-inner { max-width: 1280px; margin: 0 auto; padding: 8px 24px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .suite-links { display: flex; gap: 14px; flex-wrap: wrap; }
+    .suite-links a { color: var(--muted); }
+    .suite-links a.active { color: var(--accent); font-weight: 600; }
+    .suite-label { color: var(--dim); font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+    header.nav { position: sticky; top: 0; z-index: 20; background: rgba(8,13,15,.85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+    .nav-inner { max-width: 1280px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+    .brand-mark { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg, #2dd4bf, #0d9488); display: grid; place-items: center; color: #031513; font-weight: 800; font-family: var(--mono); font-size: 12px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; border: 1px solid var(--border-hi); background: var(--surface-2); color: var(--text); cursor: pointer; font-family: var(--font); }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #031513; border-color: var(--accent); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+    .hero { padding: 48px 0 28px; display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 28px; align-items: end; }
+    .eyebrow { display: inline-flex; font-family: var(--mono); font-size: 12px; color: var(--accent); background: var(--accent-soft); border: 1px solid rgba(45,212,191,.28); padding: 4px 10px; border-radius: 999px; margin-bottom: 14px; }
+    h1 { font-size: clamp(2rem, 4vw, 3.1rem); line-height: 1.08; letter-spacing: -0.03em; font-weight: 800; }
+    .hero p { color: var(--muted); font-size: 16px; margin-top: 14px; max-width: 620px; }
+    .notice { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; font-size: 13px; color: var(--muted); }
+    .notice strong { color: var(--text); }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 20px 0 28px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+    .kpi-label { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
+    .kpi-val { font-size: 26px; font-weight: 700; margin-top: 6px; font-family: var(--mono); }
+    .kpi-sub { font-size: 12px; color: var(--dim); margin-top: 4px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 18px; }
+    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .card-desc { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+    .blind-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 16px; min-height: 110px; font-size: 14px; color: var(--text); }
+    .badge { display: inline-flex; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; font-family: var(--mono); text-transform: uppercase; }
+    .badge-ok { background: var(--ok-soft); color: var(--ok); border: 1px solid rgba(34,197,94,.3); }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); border: 1px solid rgba(245,158,11,.3); }
+    .badge-err { background: var(--err-soft); color: var(--err); border: 1px solid rgba(239,68,68,.3); }
+    .kv { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid rgba(30,48,56,.6); font-size: 13px; }
+    .kv:last-child { border-bottom: none; }
+    .kv span:first-child { color: var(--muted); }
+    .kv code { font-family: var(--mono); font-size: 12px; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); }
+    input[type=range] { width: 100%; accent-color: var(--accent); margin: 8px 0 4px; }
+    footer { border-top: 1px solid var(--border); margin-top: 40px; padding: 24px 0 40px; color: var(--dim); font-size: 13px; }
+    .footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    @media (max-width: 960px) { .hero, .grid-2 { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .kpis { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="suite-bar">
+    <div class="suite-inner">
+      <span class="suite-label">Enterprise AI Suite</span>
+      <nav class="suite-links" aria-label="Related live demos">
+        <a href="https://tabishsyed777.github.io/agentgate/">AgentGate</a>
+        <a href="https://tabishsyed777.github.io/agent-relay/">Agent Relay</a>
+        <a href="https://tabishsyed777.github.io/agent-escalation-inbox/">Escalation Inbox</a>
+        <a class="active" href="https://tabishsyed777.github.io/shadow-model-gateway/">Shadow Gateway</a>
+        <a href="https://tabishsyed777.github.io/invoice-matchroom/">Invoice Matchroom</a>
+      </nav>
+    </div>
+  </div>
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="brand"><div class="brand-mark">SG</div><span>Shadow Model Gateway</span></div>
+      <div class="nav-right">
+        <span class="pill">54 tests · Price table 2026-12-01</span>
+        <a class="btn btn-sm" href="https://github.com/tabishsyed777/shadow-model-gateway" target="_blank" rel="noopener">GitHub Repo</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Shadow Inference &amp; Blind Evaluation · Demo Console</div>
+        <h1>Test tomorrow’s AI<br />against today’s workload.</h1>
+        <p>Keep serving your production model unchanged while asynchronously mirroring sampled, fail-closed-redacted traffic to a cheaper candidate. Compare blind quality, latency, and spend before deciding to replace.</p>
+      </div>
+      <div class="notice">
+        <strong>Config &amp; pricing from repo.</strong> Uses <code>config/prices/2026-12-01.yaml</code> and pre-registered thresholds from <code>config/shadow.yaml</code>. Offline replay validates the evaluation pipeline—live model decisions require real provider traffic and human review.
+      </div>
+    </section>
+
+    <section class="kpis">
+      <div class="kpi"><div class="kpi-label"><span>prod-large price</span><span>per 1M tokens</span></div><div class="kpi-val">$3 / $15</div><div class="kpi-sub">Input / output USD</div></div>
+      <div class="kpi"><div class="kpi-label"><span>cand-small price</span><span>90% cheaper</span></div><div class="kpi-val" style="color:var(--ok)">$0.30 / $1.50</div><div class="kpi-sub">Input / output USD</div></div>
+      <div class="kpi"><div class="kpi-label"><span>cand-tiny price</span><span>97% cheaper</span></div><div class="kpi-val" style="color:var(--accent)">$0.10 / $0.40</div><div class="kpi-sub">Input / output USD</div></div>
+      <div class="kpi"><div class="kpi-label"><span>Replay suite</span><span>seed 7</span></div><div class="kpi-val">540</div><div class="kpi-sub">Min reviewed pairs threshold: 100</div></div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <span>Blind A/B Review Workbench</span>
+        <span class="badge badge-warn" id="blind-badge">MODEL NAMES HIDDEN</span>
+      </div>
+      <div class="card-desc">Model identity, latency, cost, and token counts are stripped server-side during review so graders evaluate quality without bias.</div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:13px">
+        <strong style="color:var(--accent)">Prompt (redacted · task: summarization):</strong>
+        "Summarize ticket [INTERNAL_TICKET]: customer reported delayed refund for order ORD-7712; email [EMAIL_REDACTED]."
+      </div>
+      <div class="grid-2">
+        <div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600">Response A</div>
+          <div class="blind-box" id="resp-a">Refund for order ORD-7712 is delayed. Recommended next step: confirm payment processor settlement status and reply with an updated ETA.</div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600">Response B</div>
+          <div class="blind-box" id="resp-b">Order ORD-7712 has an open delayed-refund ticket. Verify settlement in ledger, check duplicate charge protection, and notify the customer with a firm timeline.</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center">
+        <button class="btn btn-sm btn-primary" onclick="vote('A')">Prefer A</button>
+        <button class="btn btn-sm btn-primary" onclick="vote('B')">Prefer B</button>
+        <button class="btn btn-sm" onclick="vote('TIE')">Tie / Both acceptable</button>
+        <button class="btn btn-sm" onclick="nextPair()">Next blind pair</button>
+        <span id="vote-msg" style="font-size:13px;color:var(--muted)"></span>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-title">Cost &amp; Sampling Simulator</div>
+        <div class="card-desc">Estimate monthly shadow evaluation spend based on pinned <code>2026-12-01</code> prices (avg 500 input / 256 output tokens per call).</div>
+        <label style="font-size:12px;color:var(--muted)">Monthly production requests: <strong id="req-label" style="color:var(--text)">100,000</strong></label>
+        <input id="req-slider" type="range" min="10000" max="500000" step="10000" value="100000" oninput="calcCost()" />
+        <label style="font-size:12px;color:var(--muted)">Shadow sampling rate: <strong id="rate-label" style="color:var(--text)">10%</strong></label>
+        <input id="rate-slider" type="range" min="1" max="100" step="1" value="10" oninput="calcCost()" />
+        <div style="margin-top:12px">
+          <div class="kv"><span>Full prod-large spend</span><code id="cost-prod">$534.00</code></div>
+          <div class="kv"><span>Full cand-small spend</span><code id="cost-cand" style="color:var(--ok)">$53.40</code></div>
+          <div class="kv"><span>Shadow evaluation cost (sampled)</span><code id="cost-shadow" style="color:var(--accent)">$5.34</code></div>
+          <div class="kv"><span>Projected monthly savings if replaced</span><code id="cost-save" style="color:var(--ok)">$480.60 (90%)</code></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Safety Controls &amp; Kill Switch</div>
+        <div class="card-desc">Candidate models have <strong>no tool executor</strong> and never touch the production response path.</div>
+        <div class="toggle-row" style="margin-bottom:12px">
+          <div>
+            <div style="font-weight:600;font-size:14px">Shadow Traffic Mirroring</div>
+            <div style="font-size:12px;color:var(--muted)">Bounded queue (1,000) · 2 daemon workers · $5/day cap</div>
+          </div>
+          <button class="btn btn-sm btn-primary" id="kill-btn" onclick="toggleKill()">Enabled</button>
+        </div>
+        <div class="kv"><span>Fail-closed redaction</span><code>Emails, phones, Luhn cards, JWT, API keys</code></div>
+        <div class="kv"><span>Custom regex patterns</span><code>ACME-[A-Z0-9]{10}, TICKET-\d{6}</code></div>
+        <div class="kv"><span>Pre-registered max disagreement</span><code>30%</code></div>
+        <div class="kv"><span>Max p95 latency ratio</span><code>1.50× production</code></div>
+        <div class="kv"><span>Max cost ratio</span><code>0.60× production</code></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>Shadow Model Gateway · Enterprise AI Infrastructure Suite</span>
+      <a href="https://github.com/tabishsyed777/shadow-model-gateway" target="_blank" rel="noopener">github.com/tabishsyed777/shadow-model-gateway</a>
+    </div>
+  </footer>
+
+  <script>
+    const pairs = [
+      {
+        a: "Refund for order ORD-7712 is delayed. Recommended next step: confirm payment processor settlement status and reply with an updated ETA.",
+        b: "Order ORD-7712 has an open delayed-refund ticket. Verify settlement in ledger, check duplicate charge protection, and notify the customer with a firm timeline.",
+        mapA: "cand-small", mapB: "prod-large"
+      },
+      {
+        a: "Detected potential PII (email + ACME key). Redacted before storage; proposed tool call logged as observation only, not executed.",
+        b: "Redaction complete. No external side effects allowed in shadow path. Confidence is high for summarization task.",
+        mapA: "prod-large", mapB: "cand-small"
+      }
+    ];
+    let idx = 0;
+    let shadowOn = true;
+
+    function vote(choice) {
+      const p = pairs[idx];
+      const msg = choice === "TIE"
+        ? `Recorded TIE. Unmasked: A = ${p.mapA}, B = ${p.mapB}.`
+        : `Recorded preference for ${choice} (${choice === "A" ? p.mapA : p.mapB}).`;
+      document.getElementById("vote-msg").textContent = msg;
+    }
+    function nextPair() {
+      idx = (idx + 1) % pairs.length;
+      document.getElementById("resp-a").textContent = pairs[idx].a;
+      document.getElementById("resp-b").textContent = pairs[idx].b;
+      document.getElementById("vote-msg").textContent = "";
+    }
+    function calcCost() {
+      const req = Number(document.getElementById("req-slider").value);
+      const rate = Number(document.getElementById("rate-slider").value) / 100;
+      document.getElementById("req-label").textContent = req.toLocaleString();
+      document.getElementById("rate-label").textContent = `${Math.round(rate * 100)}%`;
+      const prod = req * ((500 / 1e6) * 3.0 + (256 / 1e6) * 15.0);
+      const cand = req * ((500 / 1e6) * 0.3 + (256 / 1e6) * 1.5);
+      document.getElementById("cost-prod").textContent = `$${prod.toFixed(2)}`;
+      document.getElementById("cost-cand").textContent = `$${cand.toFixed(2)}`;
+      document.getElementById("cost-shadow").textContent = `$${(cand * rate).toFixed(2)}`;
+      document.getElementById("cost-save").textContent = `$${(prod - cand).toFixed(2)} (90%)`;
+    }
+    function toggleKill() {
+      shadowOn = !shadowOn;
+      const btn = document.getElementById("kill-btn");
+      btn.textContent = shadowOn ? "Enabled" : "Paused (Kill Switch)";
+      btn.className = shadowOn ? "btn btn-sm btn-primary" : "btn btn-sm";
+    }
+    calcCost();
+  </script>
+</body>
+</html>
