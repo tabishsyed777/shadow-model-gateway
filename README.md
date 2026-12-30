@@ -1,5 +1,35 @@
 # Shadow Model Gateway
 
+<!-- LIVE_SITE_OVERVIEW:START -->
+## Live Demo & Web Showcase
+
+> **Live Site:** [https://tabishsyed777.github.io/shadow-model-gateway/](https://tabishsyed777.github.io/shadow-model-gateway/)  
+> *Test tomorrow's AI against today's workload.*
+
+This repository includes a self-contained, zero-build static web showcase published automatically to **GitHub Pages** from [`site/`](site/) via [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
+
+### What's Inside the Live Page
+- **Interactive Experience:** Blind A/B review workbench (model names hidden), monthly sampling/cost simulator using pinned `config/prices/2026-12-01.yaml`, and shadow mirroring kill-switch controls.
+- **Architecture & Capabilities:** Animated end-to-end SVG pipeline diagram, core engineering guarantees, and intended buyer/user personas.
+- **Transparent Readiness & Quickstart:** Clear separation between verified local/benchmark evidence and remaining production milestones, plus copyable CLI setup commands.
+- **Production Frontend Standards:** Responsive desktop/tablet/mobile layout, `prefers-reduced-motion` support, light/dark readability, OpenGraph & Twitter Card metadata, canonical URL, inline SVG favicon, `robots.txt`, and optimized portrait loading (`loading="lazy"`, `decoding="async"`).
+- **Important Disclosure:** The GitHub Pages site runs entirely client-side as an interactive browser demo backed by real repository artifacts and rule models. Run the Python stack locally (see below) for full backend execution.
+
+### Deployment & Verification
+- **Source:** `site/index.html`, `site/assets/tabish-syed.jpg`, `site/robots.txt`, `site/.nojekyll`
+- **CI/CD:** `.github/workflows/pages.yml` deploys automatically on pushes to `main` touching `site/**` or the workflow file (`workflow_dispatch` supported).
+- **Manual Redeploy:** `gh workflow run pages.yml -R tabishsyed777/shadow-model-gateway --ref main`
+
+### About the Founder
+**Tabish Syed** — AI Agent Architect · Founder of Shadow Model Gateway  
+- **Phone:** [+91 78750 12501](tel:+917875012501)  
+- **Email:** [tabishsyed05@gmail.com](mailto:tabishsyed05@gmail.com?subject=Inquiry%20%E2%80%94%20Shadow%20Model%20Gateway)  
+- **LinkedIn:** [linkedin.com/in/tabish-syed-52970325b](https://www.linkedin.com/in/tabish-syed-52970325b/)
+
+---
+<!-- LIVE_SITE_OVERVIEW:END -->
+
+
 [Browse the file guide](FILES.md)
 
 **Try the workflow** — Compare two providers on the same requests while only the primary model answers the caller.
