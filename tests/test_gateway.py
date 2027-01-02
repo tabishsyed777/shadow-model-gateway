@@ -101,3 +101,10 @@ def test_kill_switch_api(harness_factory) -> None:
         assert client.post("/api/admin/kill-switch", json={"enabled": True}).json() == {
             "shadow_enabled": True
         }
+
+
+def test_invalid_switch_does_not_change_state(harness_factory):
+    with harness_factory().client() as client:
+        for value in ("false", 1, None):
+            assert client.post("/api/admin/kill-switch", json={"enabled": value}).status_code == 422
+        assert client.get("/healthz").json()["shadow_enabled"] is True
