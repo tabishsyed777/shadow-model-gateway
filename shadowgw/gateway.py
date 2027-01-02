@@ -7,7 +7,7 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from fastapi import Body, FastAPI, Query
+from fastapi import Body, FastAPI, HTTPException, Query
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -82,6 +82,8 @@ def create_app(
 ) -> FastAPI:
     redactor = redactor or Redactor.from_settings(settings.redaction)
     app = FastAPI(title="Shadow Model Gateway", version="0.1.0")
+    from .access import OperatorAccess
+    app.add_middleware(OperatorAccess)
     app.state.settings = settings
     app.state.storage = storage
     app.state.production_provider = production_provider
@@ -295,7 +297,9 @@ def create_app(
 
     @app.post("/api/admin/kill-switch")
     def kill_switch(body: dict[str, Any] = Body(...)) -> dict[str, Any]:
-        enabled = bool(body.get("enabled"))
+        enabled = body.get("enabled")
+        if not isinstance(enabled, bool):
+            raise HTTPException(status_code=422, detail="enabled must be a JSON boolean")
         storage.set_setting("shadow_enabled", enabled)
         storage.audit("kill_switch", {"enabled": enabled})
         return {"shadow_enabled": enabled}
