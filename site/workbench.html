@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shadow Model Gateway · Workbench</title><meta name="description" content="Compare responses without seeing model names. Estimate how much extra work a shadow evaluation creates while the primary model keeps answering."><link rel="canonical" href="https://tabishsyed777.github.io/shadow-model-gateway/workbench.html"><link rel="stylesheet" href="site.css"></head><body><div class="wrap"><header class="mast"><a class="identity" href="index.html">Shadow Model Gateway</a><nav class="menu"><a href="index.html" >Overview</a><a href="workbench.html" aria-current="page">Workbench</a><a href="engineering.html" >Engineering</a><a href="results.html" >Results</a></nav></header><main><h1>Blind review</h1><p class="lede">Read both responses, vote and reveal their identities. Change the monthly workload, then pause mirroring and check the extra cost.</p><div class="row"><span class="note">Browser simulation · Sample data only · Reload to start over</span><a class="btn" href="workbench.html">Restart demo</a></div><section id="demo" class="band reveal">
+      <div class="section-head">
+        <span class="section-kicker">Interactive Experience</span>
+        
+        <p>Model identity, latency, and token counts stay hidden during grading so replacement decisions stay statistically honest.</p>
+      </div>
+      
+        <div class="card" style="margin-bottom:18px">
+          <div class="card-title"><span>Blind A/B Review Workbench</span><span class="badge badge-warn">MODEL NAMES HIDDEN</span></div>
+          <div class="card-desc">Compare two outputs from the same redacted prompt before unmasking which model produced which response.</div>
+          <div class="result-box" style="margin:0 0 14px"><strong style="color:var(--accent)">Redacted Prompt (summarization):</strong> "Summarize ticket [INTERNAL_TICKET]: customer reported delayed refund for order ORD-7712; email [EMAIL_REDACTED]."</div>
+          <div class="grid-2">
+            <div><div class="mono" style="color:var(--muted);margin-bottom:6px">Response A</div><div class="blind-box" id="resp-a">Refund for order ORD-7712 is delayed. Recommended next step: confirm payment processor settlement status and reply with an updated ETA.</div></div>
+            <div><div class="mono" style="color:var(--muted);margin-bottom:6px">Response B</div><div class="blind-box" id="resp-b">Order ORD-7712 has an open delayed-refund ticket. Verify settlement in ledger, check duplicate charge protection, and notify the customer with a firm timeline.</div></div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center">
+            <button class="btn btn-sm btn-primary" onclick="vote('A')">Prefer A</button>
+            <button class="btn btn-sm btn-primary" onclick="vote('B')">Prefer B</button>
+            <button class="btn btn-sm" onclick="vote('TIE')">Tie</button>
+            <button class="btn btn-sm" onclick="nextPair()">Next Pair</button>
+            <span id="vote-msg" style="font-size:13px;color:var(--muted)"></span>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Cost &amp; Sampling Simulator</div>
+            <div class="card-desc">Based on pinned <code>config/prices/2026-12-01.yaml</code> (500 in / 256 out tokens).</div>
+            <label>Monthly requests: <strong id="req-label" style="color:var(--text)">100,000</strong></label>
+            <input aria-label="Monthly requests" id="req-slider" type="range" min="10000" max="500000" step="10000" value="100000" oninput="calcCost()" />
+            <label>Shadow sampling rate: <strong id="rate-label" style="color:var(--text)">10%</strong></label>
+            <input aria-label="Sampling percent" id="rate-slider" type="range" min="1" max="100" step="1" value="10" oninput="calcCost()" />
+            <div class="kv"><span>Full prod-large</span><code id="cost-prod">$534.00</code></div>
+            <div class="kv"><span>Full cand-small</span><code id="cost-cand" style="color:var(--ok)">$53.40</code></div>
+            <div class="kv"><span>Shadow evaluation spend</span><code id="cost-shadow" style="color:var(--accent)">$5.34</code></div>
+            <div class="kv"><span>Projected monthly savings</span><code id="cost-save" style="color:var(--ok)">$480.60 (90%)</code></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Runtime Kill Switch &amp; Guardrails</div>
+            <div class="card-desc">Candidate models have <strong>zero tool execution authority</strong>.</div>
+            <div class="toggle-row">
+              <div><div style="font-weight:600;font-size:14px">Shadow Mirroring</div><div style="font-size:12px;color:var(--muted)">Queue 1,000 · 2 daemon workers · $5/day cap</div></div>
+              <button class="btn btn-sm btn-primary" id="kill-btn" onclick="toggleKill()">Enabled</button>
+            </div>
+            <div class="kv"><span>Max disagreement</span><code>30%</code></div>
+            <div class="kv"><span>Max p95 latency ratio</span><code>1.50x production</code></div>
+            <div class="kv"><span>Max cost ratio</span><code>0.60x production</code></div>
+          </div>
+        </div>
+        
+    </section><a class="action" href="results.html">Review the evidence →</a></main><div class="end"><a href="index.html#founder">Tabish Syed</a><a href="https://github.com/tabishsyed777/shadow-model-gateway">GitHub ↗</a></div></div><script src="demo.js"></script></body></html>
